@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Imagen de referencia no disponible">
+  <rect width="640" height="360" fill="#eef2f6"/>
+  <rect x="1" y="1" width="638" height="358" rx="12" fill="none" stroke="#dce3ea" stroke-width="2"/>
+  <path d="M0 270L150 120l90 90 60-60 240 120v90H0z" fill="#d6dee7"/>
+  <circle cx="470" cy="92" r="38" fill="#c4cfda"/>
+  <text x="320" y="318" fill="#64748b" font-family="Arial, sans-serif" font-size="24" text-anchor="middle">Referencia no disponible</text>
+</svg>

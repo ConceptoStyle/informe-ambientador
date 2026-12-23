@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe de Ambientadores — Concepto Style</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-secondary {
+      background: #ffffff; color: var(--accent); border: 1px solid var(--accent);
+      text-decoration: none; font-weight: 600; padding: 11px 16px;
+      border-radius: 10px; cursor: pointer; font-size: 0.95rem;
+    }
+    .topbar { position: relative; }
+    .brand img {
+      width: 210px;
+      height: 68px;
+      object-fit: contain;
+      border: 0;
+      border-radius: 0;
+    }
+    .brand-copy { display: none; }
+    .system-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .system-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #30a46c;
+      box-shadow: 0 0 0 3px rgba(48, 164, 108, 0.12);
+    }
+    .ref-thumb {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #e8edf2;
+      border: 1px solid var(--border);
+      filter: saturate(0.72) contrast(0.96);
+    }
+    .card { gap: 12px; border-radius: 16px; }
+    .card-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; }
+    .status-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; font-size: 0.86rem;
+    }
+    .status-box {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .bar > i { display: block; height: 100%; background: var(--accent); }
+    .obs-input {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 9px; font-size: 0.85rem; font-family: inherit;
+    }
+    @media (max-width: 700px) {
+      .topbar { align-items: flex-start; }
+      .brand img { width: 180px; height: 58px; }
+      .toolbar-actions { width: 100%; }
+      .system-status { order: -1; }
+    }
+    @media print {
+      .filters, .toolbar-actions, .no-print, video, details { display: none !important; }
+      body { background: #fff; }
+      .wrap { max-width: 100%; padding: 0; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .card { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./imagenes/logo-concepto-style.svg" alt="Edificio Concepto Style Ñuñoa" />
+        <div class="brand-copy">
+          <h1 style="margin:0; font-size:1.3rem;">Informe de Ambientadores</h1>
+          <div class="card-meta">Condominio Edificio Concepto Style · Estado por espacio y respaldo audiovisual</div>
+        </div>
+      </div>
+      <div class="toolbar-actions">
+        <span class="system-status">Gestión de espacios</span>
+        <button class="btn-secondary" type="button" onclick="window.print()">Descargar informe (PDF)</button>
+        <a class="btn-primary" href="./AMBIENTADOR.zip" download="AMBIENTADOR.zip">Descargar AMBIENTADOR.zip</a>
+      </div>
+    </header>
+
+    <nav class="filters" id="filters"></nav>
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "concepto_style_ambientador_report_v1";
+
+    const espaciosBase = [
+      { id: "adventure", nombre: "Sala Adventure", zona: "Áreas comunes", archivo: "adventure.mp4", ref: "./imagenes/Sala adventure.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "creative", nombre: "Sala Creative", zona: "Áreas comunes", archivo: "creative.mp4", ref: "./imagenes/Sala creative.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "friends-room", nombre: "Sala Friends", zona: "Áreas comunes", archivo: "Friends Room.mp4", ref: "./imagenes/Sala Friends.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "cine", nombre: "Sala de cine", zona: "Áreas comunes", archivo: "sala de cine.mp4", ref: "./imagenes/Sala de cine.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "estudio", nombre: "Sala de estudio", zona: "Áreas comunes", archivo: "sala de estudio.mp4", ref: "./imagenes/Sala de Estudio.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "gourmet", nombre: "Sala Gourmet", zona: "Áreas comunes", archivo: "Sala Gourmet.mp4", ref: "./imagenes/Sala Gourmet.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "gimnasio", nombre: "Sala gimnasio", zona: "Áreas comunes", archivo: "", ref: "./imagenes/Sala gimnasio.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "conserjeria", nombre: "Conserjería - Sala de espera", zona: "Acceso", archivo: "conserjeria - sala de espera.mp4", ref: "./imagenes/Sala de espera.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "bano-a", nombre: "Baño Torre A", zona: "Baños", archivo: "Baño torre A.mp4", ref: "./imagenes/Baño Torre A.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "bano-b", nombre: "Baño Torre B", zona: "Baños", archivo: "Baño torre B.mp4", ref: "./imagenes/Baño torre b.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "asc-a1", nombre: "Torre A · Ascensor 1", zona: "Ascensores", archivo: "Torre A ascensor 1.mp4", ref: "./imagenes/Ascensor 1 Torre A.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "asc-a2", nombre: "Torre A · Ascensor 2", zona: "Ascensores", archivo: "Torre A ascensor 2.mp4", ref: "./imagenes/Ascensor 2 Torre A.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "asc-b1", nombre: "Torre B · Ascensor 1", zona: "Ascensores", archivo: "Torre B ascensor 1.mp4", ref: "./imagenes/Ascensor 1 Torre B.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" },
+      { id: "asc-b2", nombre: "Torre B · Ascensor 2", zona: "Ascensores", archivo: "Torre B ascensor 2.mp4", ref: "./imagenes/Ascensor 2 Torre B.jpeg", liquido: 75, bateria: "OK", estado: "En funcionamiento", obs: "" }
+    ];
+
+    function cargarEstado() {
+      try {
+        const guardado = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return espaciosBase.map(item => ({ ...item, ...(guardado[item.id] || {}) }));
+      } catch {
+        return espaciosBase;
+      }
+    }
+
+    let datos = cargarEstado();
+    let zonaActiva = "Todos";
+
+    function guardarCampo(id, campo, valor) {
+      const guardado = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      guardado[id] = { ...(guardado[id] || {}), [campo]: valor };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(guardado));
+      datos = cargarEstado();
+      if (campo === "liquido") render();
+    }
+
+    function render() {
+      const zonas = ["Todos", "Áreas comunes", "Baños", "Ascensores"];
+      document.getElementById("filters").innerHTML = zonas.map(z =>
+        `<button class="filter-btn ${z === zonaActiva ? "active" : ""}" data-zona="${z}">${z}</button>`
+      ).join("");
+
+      const lista = zonaActiva === "Todos" ? datos : datos.filter(d => d.zona === zonaActiva);
+      document.getElementById("grid").innerHTML = lista.map(d => {
+        const srcVideo = `./videos/${encodeURIComponent(d.archivo)}`;
+        return `
+          <article class="card">
+            <img class="ref-thumb" src="${d.ref}" alt="Referencia ${d.nombre}" onerror="this.onerror=null;this.src='./imagenes/placeholder.svg'" />
+            <div class="card-title">${d.nombre}</div>
+            <div class="card-meta">${d.zona} · ${d.archivo}</div>
+
+            <div class="status-grid">
+              <div class="status-box">
+                <strong>Líquido:</strong> <span id="liq-val-${d.id}">${d.liquido}%</span>
+                <div class="bar"><i style="width:${Math.max(0, Math.min(100, d.liquido))}%"></i></div>
+                <input class="no-print" type="range" min="0" max="100" step="5" value="${d.liquido}"
+                  onchange="guardarCampo('${d.id}', 'liquido', Number(this.value))" style="width:100%;margin-top:4px;" />
+              </div>
+              <div class="status-box">
+                <div><strong>Baterías:</strong>
+                  <select onchange="guardarCampo('${d.id}', 'bateria', this.value)">
+                    <option ${d.bateria === "OK" ? "selected" : ""}>OK</option>
+                    <option ${d.bateria === "Media" ? "selected" : ""}>Media</option>
+                    <option ${d.bateria === "Cambiar" ? "selected" : ""}>Cambiar</option>
+                  </select>
+                </div>
+                <div style="margin-top:6px;"><strong>Estado:</strong>
+                  <select onchange="guardarCampo('${d.id}', 'estado', this.value)">
+                    <option ${d.estado === "En funcionamiento" ? "selected" : ""}>En funcionamiento</option>
+                    <option ${d.estado === "Revisar" ? "selected" : ""}>Revisar</option>
+                    <option ${d.estado === "Detenido" ? "selected" : ""}>Detenido</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <input class="obs-input" type="text" placeholder="Observaciones (ej. sin fugas, difusor limpio)..."
+              value="${escapeHtml(d.obs)}"
+              onchange="guardarCampo('${d.id}', 'obs', this.value)" />
+
+            ${d.archivo ? `
+              <details class="no-print">
+                <summary class="card-link" style="cursor:pointer;">Ver video de respaldo</summary>
+                <video controls preload="metadata" src="${srcVideo}" style="margin-top:8px;"></video>
+                <a class="card-link" href="${srcVideo}" download="${d.archivo}" style="display:inline-block;margin-top:8px;">Descargar este video</a>
+              </details>
+            ` : `<span class="card-meta no-print">Sin video de respaldo disponible</span>`}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    document.getElementById("filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-zona]");
+      if (!btn) return;
+      zonaActiva = btn.dataset.zona;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
